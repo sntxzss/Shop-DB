@@ -27,3 +27,25 @@ class Task(Base):
 
     def __repr__(self):
         return f"<Task(id={self.id}, title='{self.title}', done={self.done}, priority={self.priority})>"
+
+
+def init_db():
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+
+
+def seed(session: Session):
+    user1 = User(name="Alice", email="alice@example.com")
+    user2 = User(name="Bob", email="bob@example.com")
+
+    user1.tasks.append(Task(title="Buy groceries", done=True, priority=1))
+    user1.tasks.append(Task(title="Finish project", done=False, priority=2))
+    user1.tasks.append(Task(title="Call mom", done=True, priority=3))
+
+    user2.tasks.append(Task(title="Fix bug", done=False, priority=1))
+    user2.tasks.append(Task(title="Write tests", done=False, priority=2))
+    user2.tasks.append(Task(title="Review PR", done=True, priority=1))
+
+    session.add(user1)
+    session.add(user2)
+    session.commit()
