@@ -61,3 +61,37 @@ def undone_tasks(session: Session):
     tasks = session.scalars(stmt).all()
     for task in tasks:
         print(f"{task.title} — {task.user.name}")
+
+
+def print_user_tasks(session: Session, user_id: int):
+    user = session.get(User, user_id)
+    if user:
+        for task in user.tasks:
+            status = "[x]" if task.done else "[ ]"
+            print(f"{status} {task.title}")
+    else:
+        print(f"User with id {user_id} not found")
+
+
+if __name__ == "__main__":
+    init_db()
+
+    with Session(engine) as session:
+        print("=== Seeding database ===")
+        seed(session)
+
+        print("\n=== Finding user by email ===")
+        user = find_user_by_email(session, "alice@example.com")
+        print(f"Found: {user}")
+
+        not_found = find_user_by_email(session, "nonexistent@example.com")
+        print(f"Not found: {not_found}")
+
+        print("\n=== Undone tasks (sorted by priority) ===")
+        undone_tasks(session)
+
+        print("\n=== User 1 tasks ===")
+        print_user_tasks(session, 1)
+
+        print("\n=== User 2 tasks ===")
+        print_user_tasks(session, 2)
