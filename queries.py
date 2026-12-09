@@ -49,3 +49,15 @@ def seed(session: Session):
     session.add(user1)
     session.add(user2)
     session.commit()
+
+
+def find_user_by_email(session: Session, email: str):
+    stmt = select(User).where(User.email == email)
+    return session.scalars(stmt).first()
+
+
+def undone_tasks(session: Session):
+    stmt = select(Task).where(Task.done == False).order_by(Task.priority)
+    tasks = session.scalars(stmt).all()
+    for task in tasks:
+        print(f"{task.title} — {task.user.name}")
